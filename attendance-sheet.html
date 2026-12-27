@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Sheet</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #f2f4f7; color: #333; padding-bottom: 30px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 900px; margin: 15px auto; padding: 0 12px; }
+    .card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 15px; }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .filter-grid { grid-template-columns: repeat(4, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .f-group input, .f-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 13.5px; }
+    .btn-filter { background: #1565C0; color: #fff; border: none; border-radius: 6px; padding: 9px; font-weight: 600; cursor: pointer; margin-top: 19px; width: 100%; }
+
+    /* Summary Cards */
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+    .sum-box { background: #fff; padding: 12px; border-radius: 8px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+    .sum-box h3 { font-size: 20px; margin-bottom: 2px; }
+    .sum-box p { font-size: 12px; color: #666; font-weight: 600; }
+    .text-green { color: #2e7d32; }
+    .text-red { color: #d32f2f; }
+    .text-orange { color: #f57c00; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { background: #212529; color: #fff; text-align: left; padding: 10px; }
+    td { padding: 9px 10px; border-bottom: 1px solid #eee; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #fff; }
+    .bg-Present { background: #2e7d32; }
+    .bg-Absent { background: #d32f2f; }
+    .bg-Late { background: #f57c00; }
+
+    .btn-print { background: #455a64; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; font-size: 13px; cursor: pointer; margin-bottom: 10px; }
+    @media print { .topbar, .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Attendance Sheet</span>
+  <a href="take-attendance.html">+ Take</a>
+</div>
+
+<div class="container">
+  <div class="card no-print">
+    <div class="filter-grid">
+      <div class="f-group"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="f-group"><label>Class</label>
+        <select id="f-class">
+          <option value="">All Classes</option>
+          <option value="Six">Six</option><option value="Seven">Seven</option>
+          <option value="Eight">Eight</option><option value="Nine">Nine</option><option value="Ten">Ten</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Section</label>
+        <select id="f-section">
+          <option value="">All</option><option value="A">A</option><option value="B">B</option><option value="Common">Common</option>
+        </select>
+      </div>
+      <div class="f-group"><button class="btn-filter" onclick="filterRecords()">Search</button></div>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="sum-box"><h3 class="text-green" id="cnt-present">0</h3><p>Present</p></div>
+    <div class="sum-box"><h3 class="text-red" id="cnt-absent">0</h3><p>Absent</p></div>
+    <div class="sum-box"><h3 class="text-orange" id="cnt-late">0</h3><p>Late</p></div>
+  </div>
+
+  <div class="card">
+    <button class="btn-print no-print" onclick="window.print()"><i class="fas fa-print"></i> Print / PDF</button>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Roll</th><th>Name</th><th>Class</th><th>Status</th></tr>
+      </thead>
+      <tbody id="att-body">
+        <tr><td colspan="5" style="text-align:center; padding:15px;">Loading records...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let allRecords = [];
+
+  document.getElementById('f-date').valueAsDate = new Date();
+
+  fetch(SCRIPT_URL + "?sheet=Attendance")
+    .then(res => res.json())
+    .then(data => {
+      allRecords = data;
+      filterRecords();
+    })
+    .catch(() => {
+      document.getElementById('att-body').innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">ডাটা লোড হয়নি।</td></tr>`;
+    });
+
+  function filterRecords() {
+    const d = document.getElementById('f-date').value;
+    const cls = document.getElementById('f-class').value;
+    const sec = document.getElementById('f-section').value;
+
+    const filtered = allRecords.filter(r => {
+      const rowDate = String(r.Date).substring(0, 10);
+      return (!d || rowDate === d) && (!cls || r.Class === cls) && (!sec || r.Section === sec);
+    });
+
+    let p = 0, a = 0, l = 0;
+    filtered.forEach(r => {
+      if (r.Status === "Present") p++;
+      else if (r.Status === "Absent") a++;
+      else if (r.Status === "Late") l++;
+    });
+
+    document.getElementById('cnt-present').innerText = p;
+    document.getElementById('cnt-absent').innerText = a;
+    document.getElementById('cnt-late').innerText = l;
+
+    const tbody = document.getElementById('att-body');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:15px;">এই তারিখে কোনো হাজিরার তথ্য নেই।</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td>${String(r.Date).substring(0, 10)}</td>
+        <td>${r.RollNo}</td>
+        <td>${r.Name}</td>
+        <td>${r.Class} (${r.Section})</td>
+        <td><span class="badge bg-${r.Status}">${r.Status}</span></td>
+      </tr>
+    `).join('');
+  }
+</script>
+</body>
+</html>

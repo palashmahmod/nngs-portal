@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New Student</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #f2f4f7; color: #333; padding-bottom: 30px; }
+    .topbar { background: #1565C0; color: #fff; padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 16px; }
+    .container { max-width: 800px; margin: 15px auto; padding: 0 15px; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card h2 { font-size: 18px; margin-bottom: 15px; color: #1565C0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #444; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    .btn-submit { background: #00acc1; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 18px; width: 100%; }
+    .btn-submit:disabled { background: #90a4ae; }
+    #status-msg { margin-top: 12px; text-align: center; font-weight: bold; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Add New Student</span>
+  <a href="student-list.html">List</a>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2>Student Admission Form</h2>
+    <form id="student-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Session *</label>
+          <input type="text" name="Session" value="NNGS - 2026" required>
+        </div>
+        <div class="form-group">
+          <label>Student ID *</label>
+          <input type="text" name="StudentID" placeholder="e.g. 202601" required>
+        </div>
+        <div class="form-group">
+          <label>Roll No *</label>
+          <input type="text" name="RollNo" placeholder="e.g. 01" required>
+        </div>
+        <div class="form-group">
+          <label>Student Name (English) *</label>
+          <input type="text" name="Name" required>
+        </div>
+        <div class="form-group">
+          <label>Bangla Name</label>
+          <input type="text" name="BanglaName">
+        </div>
+        <div class="form-group">
+          <label>Class *</label>
+          <select name="Class" required>
+            <option value="Six">Six</option>
+            <option value="Seven">Seven</option>
+            <option value="Eight">Eight</option>
+            <option value="Nine">Nine</option>
+            <option value="Ten">Ten</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Section</label>
+          <select name="Section">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="Common">Common</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Shift</label>
+          <select name="Shift">
+            <option value="Day">Day</option>
+            <option value="Morning">Morning</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Version</label>
+          <select name="Version">
+            <option value="Bangla">Bangla</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Group</label>
+          <select name="Group">
+            <option value="General">General</option>
+            <option value="Science">Science</option>
+            <option value="Humanities">Humanities</option>
+            <option value="Business Studies">Business Studies</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Guardian Phone *</label>
+          <input type="tel" name="Phone" placeholder="017XXXXXXXX" required>
+        </div>
+        <div class="form-group">
+          <label>Father's Name</label>
+          <input type="text" name="FatherName">
+        </div>
+        <div class="form-group">
+          <label>Father's Phone</label>
+          <input type="tel" name="FatherPhone">
+        </div>
+        <div class="form-group">
+          <label>Mother's Name</label>
+          <input type="text" name="MotherName">
+        </div>
+        <div class="form-group">
+          <label>Blood Group</label>
+          <select name="BloodGroup">
+            <option value="">Select</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="Gender">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Religion</label>
+          <select name="Religion">
+            <option value="Islam">Islam</option>
+            <option value="Hinduism">Hinduism</option>
+            <option value="Christianity">Christianity</option>
+            <option value="Buddhism">Buddhism</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="save-btn">Save Student Data</button>
+      <p id="status-msg"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+
+  document.getElementById('student-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('save-btn');
+    const msg = document.getElementById('status-msg');
+    btn.disabled = true;
+    btn.innerText = "Saving to Google Sheet...";
+    msg.innerText = "";
+
+    const formData = new FormData(this);
+    const dataObj = {};
+    formData.forEach((value, key) => dataObj[key] = value);
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(dataObj)
+    })
+    .then(res => res.json())
+    .then(() => {
+      msg.style.color = "green";
+      msg.innerText = "শিক্ষার্থীর তথ্য সফলভাবে সেভ হয়েছে!";
+      this.reset();
+      btn.disabled = false;
+      btn.innerText = "Save Student Data";
+    })
+    .catch(() => {
+      msg.style.color = "red";
+      msg.innerText = "সমস্যা হয়েছে! ইন্টারনেট বা Script URL চেক করুন।";
+      btn.disabled = false;
+      btn.innerText = "Save Student Data";
+    });
+  });
+</script>
+</body>
+</html>

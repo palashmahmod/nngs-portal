@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admit Card</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #e9ecef; color: #111; padding-bottom: 30px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 850px; margin: 15px auto; padding: 0 12px; }
+    
+    .filter-card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 650px) { .filter-grid { grid-template-columns: repeat(3, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .f-group input, .f-group select { width: 100%; padding: 7px 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn { padding: 9px 18px; border: none; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-search { background: #1565C0; }
+    .btn-print { background: #2e7d32; }
+
+    /* Admit Card Box (2 cards fit cleanly on 1 A4 page) */
+    .admit-box { background: #fff; border: 2px solid #1565C0; border-radius: 8px; padding: 20px 25px; margin-bottom: 18px; position: relative; page-break-inside: avoid; }
+    .admit-top { text-align: center; border-bottom: 1.5px solid #ddd; padding-bottom: 10px; margin-bottom: 14px; }
+    .admit-top h2 { font-size: 18px; color: #0d47a1; }
+    .admit-top p { font-size: 12.5px; color: #444; }
+    .admit-badge { display: inline-block; background: #1565C0; color: #fff; padding: 3px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-top: 6px; letter-spacing: 1px; }
+
+    .admit-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 13.5px; margin-bottom: 16px; }
+    .admit-details div span { font-weight: 600; color: #333; display: inline-block; width: 115px; }
+
+    .admit-note { font-size: 11.5px; color: #555; background: #f8f9fa; padding: 8px 10px; border-radius: 4px; border-left: 3px solid #1565C0; }
+    .admit-sign { display: flex; justify-content: flex-end; margin-top: 35px; }
+    .admit-sign div { border-top: 1.5px solid #333; width: 150px; text-align: center; font-size: 12.5px; font-weight: 600; padding-top: 4px; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff; padding: 0; }
+      .topbar, .no-print { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .admit-box { margin-bottom: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Admit Card</span>
+  <a href="progress-report.html">Progress Report</a>
+</div>
+
+<div class="container">
+  <div class="filter-card no-print">
+    <h3 style="font-size:15px; margin-bottom:10px;">Generate Admit Card</h3>
+    <div class="filter-grid">
+      <div class="f-group"><label>Session</label><input type="text" id="a-session" value="NNGS - 2026"></div>
+      <div class="f-group"><label>Exam Name</label>
+        <select id="a-exam">
+          <option value="Half Yearly Exam - 2026">Half Yearly Exam - 2026</option>
+          <option value="Annual Exam - 2026" selected>Annual Exam - 2026</option>
+          <option value="Pre-Test Exam - 2026">Pre-Test Exam - 2026</option>
+          <option value="Test Exam - 2026">Test Exam - 2026</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Class</label>
+        <select id="a-class">
+          <option value="Six">Six</option><option value="Seven">Seven</option>
+          <option value="Eight" selected>Eight</option>
+          <option value="Nine">Nine</option><option value="Ten">Ten</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Section</label>
+        <select id="a-section">
+          <option value="">All Sections</option>
+          <option value="A">A</option><option value="B">B</option>
+          <option value="D">D</option><option value="Common">Common</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Group</label>
+        <select id="a-group">
+          <option value="">All</option>
+          <option value="General">General</option><option value="Science">Science</option>
+          <option value="Humanities">Humanities</option><option value="Business Studies">Business Studies</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Student ID (Optional)</label><input type="text" id="a-id" placeholder="Single ID"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-search" onclick="generateAdmit()">Generate</button>
+      <button class="btn btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div id="admit-list"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let allStudents = [];
+
+  fetch(SCRIPT_URL + "?sheet=Students")
+    .then(r => r.json())
+    .then(data => { allStudents = data; });
+
+  function generateAdmit() {
+    const exam = document.getElementById('a-exam').value;
+    const cls = document.getElementById('a-class').value;
+    const sec = document.getElementById('a-section').value;
+    const grp = document.getElementById('a-group').value;
+    const singleId = document.getElementById('a-id').value.trim();
+
+    const filtered = allStudents.filter(s => 
+      s.Class === cls &&
+      (!sec || s.Section === sec) &&
+      (!grp || s.Group === grp) &&
+      (!singleId || String(s.StudentID) === singleId)
+    ).sort((a, b) => Number(a.RollNo) - Number(b.RollNo));
+
+    const container = document.getElementById('admit-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="filter-card" style="text-align:center;">কোনো শিক্ষার্থী পাওয়া যায়নি।</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(s => `
+      <div class="admit-box">
+        <div class="admit-top">
+          <h2>Akhaura Nasrin Nabi Pilot Girls High School</h2>
+          <p>Akhaura, Brahmanbaria</p>
+          <div class="admit-badge">ADMIT CARD</div>
+          <p style="font-weight:bold; margin-top:5px; color:#1565C0;">${exam}</p>
+        </div>
+
+        <div class="admit-details">
+          <div><span>Student Name</span>: <b>${s.Name}</b></div>
+          <div><span>Student ID</span>: <b>${s.StudentID}</b></div>
+          <div><span>Father's Name</span>: ${s.FatherName || '-'}</div>
+          <div><span>Class Roll</span>: <b>${s.RollNo}</b></div>
+          <div><span>Mother's Name</span>: ${s.MotherName || '-'}</div>
+          <div><span>Class & Sec</span>: ${s.Class} (${s.Section})</div>
+          <div><span>Shift / Version</span>: ${s.Shift || 'Day'} / ${s.Version || 'Bangla'}</div>
+          <div><span>Group</span>: ${s.Group || 'General'}</div>
+        </div>
+
+        <div class="admit-note">
+          <strong>নির্দেশাবলী:</strong> পরীক্ষার হলে অবশ্যই এই প্রবেশপত্রটি সঙ্গে আনতে হবে এবং পরিদর্শক চাহিবামাত্র প্রদর্শন করতে হবে।
+        </div>
+
+        <div class="admit-sign">
+          <div>Head Teacher</div>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>

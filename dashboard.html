@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Akhaura Nasrin Nabi Pilot Girls High School</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f2f4f7; color: #333; padding-bottom: 30px; }
+
+    /* Top Header */
+    .topbar { background: #1565C0; color: #fff; padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+    .topbar h1 { font-size: 20px; font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+    .menu-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+
+    /* Sidebar Drawer */
+    .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 998; display: none; }
+    .sidebar { position: fixed; top: 0; right: -280px; width: 270px; height: 100%; background: #0a2540; color: #fff; z-index: 999; transition: 0.3s; overflow-y: auto; }
+    .sidebar.active { right: 0; }
+    .sidebar-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1c3d5e; font-size: 18px; font-weight: bold; }
+    .close-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+    .menu-group-title { background: #0e3256; padding: 12px 20px; font-size: 14px; font-weight: 600; color: #90caf9; border-bottom: 1px solid #163b61; }
+    .menu-item { display: block; padding: 11px 25px; color: #e0e6ed; text-decoration: none; font-size: 14px; border-bottom: 1px solid #133353; }
+    .menu-item:hover { background: #1565C0; color: #fff; }
+    .logout-link { color: #ff8a80; font-weight: bold; cursor: pointer; }
+
+    /* Main Container */
+    .container { max-width: 900px; margin: 0 auto; padding: 15px; }
+
+    /* Welcome Banner */
+    .welcome-card { background: linear-gradient(135deg, #2e9e5b, #1b8a4b); color: #fff; padding: 18px; border-radius: 12px; display: flex; align-items: center; gap: 15px; margin-bottom: 15px; box-shadow: 0 3px 8px rgba(27,138,75,0.2); }
+    .avatar-circle { width: 52px; height: 52px; background: rgba(255,255,255,0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .welcome-text h2 { font-size: 18px; margin-bottom: 3px; }
+    .welcome-text p { font-size: 13px; opacity: 0.9; }
+
+    /* Search Box */
+    .search-box { display: flex; gap: 8px; margin-bottom: 20px; }
+    .search-box input { flex: 1; padding: 12px 15px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; background: #fff; outline: none; }
+    .search-box button { background: #1565C0; color: #fff; border: none; padding: 0 20px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; }
+
+    /* Section Grid */
+    .section-label { font-size: 13px; font-weight: 700; color: #667085; text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 10px; }
+    .icon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (min-width: 650px) { .icon-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .grid-card { background: #fff; border-radius: 12px; padding: 16px 8px; text-align: center; text-decoration: none; color: #333; box-shadow: 0 2px 6px rgba(0,0,0,0.04); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.15s; }
+    .grid-card:active { transform: scale(0.96); }
+    .icon-box { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; margin-bottom: 10px; }
+    .grid-card span { font-size: 12.5px; font-weight: 600; line-height: 1.2; color: #1d2939; }
+
+    /* Icon Colors */
+    .bg-purple { background: #673ab7; }
+    .bg-blue { background: #1976d2; }
+    .bg-teal { background: #00897b; }
+    .bg-cyan { background: #00acc1; }
+    .bg-orange { background: #f57c00; }
+    .bg-green { background: #2e7d32; }
+    .bg-red { background: #d32f2f; }
+    .bg-pink { background: #e91e63; }
+    .bg-indigo { background: #5e35b1; }
+
+    /* Footer */
+    .footer { text-align: center; margin-top: 35px; padding-top: 15px; border-top: 1px solid #e0e0e0; }
+    .footer h4 { font-size: 14px; color: #333; margin-bottom: 3px; }
+    .footer p { font-size: 12px; color: #777; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <h1>Dashboard</h1>
+    <div class="topbar-right">
+      <span>Doptory</span>
+      <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+    </div>
+  </div>
+
+  <!-- Slide-out Menu -->
+  <div class="sidebar-overlay" id="overlay" onclick="toggleMenu()"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Menu</span>
+      <button class="close-btn" onclick="toggleMenu()">&times;</button>
+    </div>
+    <a href="dashboard.html" class="menu-item">Dashboard</a>
+    
+    <div class="menu-group-title">Students</div>
+    <a href="add-student.html" class="menu-item">- Add New Student</a>
+    <a href="student-list.html" class="menu-item">- Student List</a>
+
+    <div class="menu-group-title">Students Attendance</div>
+    <a href="take-attendance.html" class="menu-item">- Take Attendance</a>
+    <a href="attendance-sheet.html" class="menu-item">- Attendance Sheet</a>
+
+    <div class="menu-group-title">Exam</div>
+    <a href="mark-register.html" class="menu-item">- Mark Register</a>
+    <a href="mark-register.html" class="menu-item">- Print Blank Mark Register</a>
+    <a href="tabulation-sheet.html" class="menu-item">- Tabulation Sheet</a>
+    <a href="progress-report.html" class="menu-item">- Progress Report</a>
+    <a href="admit-card.html" class="menu-item">- Admit Card</a>
+
+    <div class="menu-group-title">Accounts & Others</div>
+    <a href="fees.html" class="menu-item">- Fees Details & Collection</a>
+    <a href="fees.html" class="menu-item">- Paid/Unpaid Fees</a>
+    <a href="materials.html" class="menu-item">- Assignments</a>
+    <a href="materials.html" class="menu-item">- Study Materials</a>
+
+    <div class="menu-group-title">Account</div>
+    <a onclick="logoutUser()" class="menu-item logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Welcome Banner -->
+    <div class="welcome-card">
+      <div class="avatar-circle"><i class="fas fa-user"></i></div>
+      <div class="welcome-text">
+        <h2 id="teacher-name">Palash Mahmod</h2>
+        <p id="teacher-email">Class Teacher</p>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <form class="search-box" onsubmit="searchStudent(event)">
+      <input type="text" id="quick-search" placeholder="Search by name or ID...">
+      <button type="submit">Search</button>
+    </form>
+
+    <!-- STUDENTS -->
+    <div class="section-label">Students</div>
+    <div class="icon-grid">
+      <a href="add-student.html" class="grid-card">
+        <div class="icon-box bg-purple"><i class="fas fa-plus"></i></div>
+        <span>Add Student</span>
+      </a>
+      <a href="student-list.html" class="grid-card">
+        <div class="icon-box bg-blue"><i class="fas fa-users"></i></div>
+        <span>Student List</span>
+      </a>
+    </div>
+
+    <!-- EXAM -->
+    <div class="section-label">Exam</div>
+    <div class="icon-grid">
+      <a href="mark-register.html" class="grid-card">
+        <div class="icon-box bg-blue"><i class="fas fa-edit"></i></div>
+        <span>Mark Register</span>
+      </a>
+      <a href="tabulation-sheet.html" class="grid-card">
+        <div class="icon-box bg-cyan"><i class="fas fa-chart-bar"></i></div>
+        <span>Tabulation</span>
+      </a>
+      <a href="progress-report.html" class="grid-card">
+        <div class="icon-box bg-orange"><i class="fas fa-chart-line"></i></div>
+        <span>Progress Report</span>
+      </a>
+      <a href="admit-card.html" class="grid-card">
+        <div class="icon-box bg-indigo"><i class="fas fa-id-card"></i></div>
+        <span>Admit Card</span>
+      </a>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="section-label">Attendance</div>
+    <div class="icon-grid">
+      <a href="take-attendance.html" class="grid-card">
+        <div class="icon-box bg-green"><i class="fas fa-check-square"></i></div>
+        <span>Take Attendance</span>
+      </a>
+      <a href="attendance-sheet.html" class="grid-card">
+        <div class="icon-box bg-teal"><i class="fas fa-clipboard-list"></i></div>
+        <span>Attendance Sheet</span>
+      </a>
+    </div>
+
+    <!-- FEES -->
+    <div class="section-label">Fees</div>
+    <div class="icon-grid">
+      <a href="fees.html" class="grid-card">
+        <div class="icon-box bg-red"><i class="fas fa-dollar-sign"></i></div>
+        <span>Fees Collection</span>
+      </a>
+      <a href="fees.html" class="grid-card">
+        <div class="icon-box bg-pink"><i class="fas fa-file-invoice"></i></div>
+        <span>Paid / Unpaid</span>
+      </a>
+    </div>
+
+    <!-- OTHERS -->
+    <div class="section-label">Others</div>
+    <div class="icon-grid">
+      <a href="materials.html" class="grid-card">
+        <div class="icon-box bg-indigo"><i class="fas fa-file-alt"></i></div>
+        <span>Assignment</span>
+      </a>
+      <a href="materials.html" class="grid-card">
+        <div class="icon-box bg-green"><i class="fas fa-book"></i></div>
+        <span>Study Material</span>
+      </a>
+    </div>
+
+    <!-- MY PROFILE -->
+    <div class="section-label">My Profile</div>
+    <div class="icon-grid">
+      <a onclick="logoutUser()" style="cursor:pointer;" class="grid-card">
+        <div class="icon-box bg-red"><i class="fas fa-sign-out-alt"></i></div>
+        <span>Logout</span>
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <h4>Akhaura Nasrin Nabi Pilot Girls High School</h4>
+      <p>Akhaura, Brahmanbaria</p>
+    </div>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      sidebar.classList.toggle('active');
+      overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none';
+    }
+
+    function searchStudent(e) {
+      e.preventDefault();
+      const q = document.getElementById('quick-search').value.trim();
+      if(q) {
+        window.location.href = `student-list.html?search=${encodeURIComponent(q)}`;
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, onAuthStateChanged, signOut } from "https://gstatic.com";
+
+    // আপনার Firebase প্রজেক্টের কনফিগারেশন কোড এখানে বসাবেন
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQZ7EMuAJbNtokek1F_FVEMcN1cRNPUek",
+      authDomain: "school-server-user-id.firebaseapp.com",
+      projectId: "school-server-user-id",
+      storageBucket: "school-server-user-id.firebasestorage.app",
+      messagingSenderId: "289382146306",
+      appId: "1:289382146306:web:b3047dad39dfb8926e221b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // লগইন না থাকলে সরাসরি লগইন পেজে ফেরত পাঠাবে
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "index.html";
+      } else {
+        document.getElementById('teacher-email').innerText = user.email;
+      }
+    });
+
+    window.logoutUser = function() {
+      signOut(auth).then(() => {
+        window.location.href = "index.html";
+      });
+    }
+  </script>
+</body>
+</html>
