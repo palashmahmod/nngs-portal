@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Akhaura Nasrin Nabi Pilot Girls High School</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .login-card { background: #ffffff; width: 100%; max-width: 400px; padding: 30px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center; }
+    .school-logo { width: 70px; height: 70px; background: #1565C0; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 15px; }
+    h2 { color: #1a237e; font-size: 18px; margin-bottom: 5px; }
+    p.subtitle { color: #666; font-size: 13px; margin-bottom: 25px; }
+    .input-group { text-align: left; margin-bottom: 15px; }
+    .input-group label { display: block; font-size: 13px; color: #333; margin-bottom: 5px; font-weight: 600; }
+    .input-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; outline: none; }
+    .input-group input:focus { border-color: #1565C0; }
+    .btn-login { width: 100%; padding: 12px; background: #1565C0; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .btn-login:hover { background: #0d47a1; }
+    #error-msg { color: #d32f2f; font-size: 13px; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="school-logo"><i class="fas fa-school"></i></div>
+  <h2>Akhaura Nasrin Nabi Pilot Girls High School</h2>
+  <p class="subtitle">Akhaura, Brahmanbaria • Doptory Portal</p>
+
+  <form id="login-form">
+    <div class="input-group">
+      <label>Teacher / Admin Email</label>
+      <input type="email" id="email" placeholder="Enter your email" required>
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password" required>
+    </div>
+    <button type="submit" class="btn-login" id="login-btn">Login to Dashboard</button>
+    <p id="error-msg"></p>
+  </form>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://gstatic.com";
+
+  // আপনার Firebase প্রজেক্টের কনফিগারেশন কোড এখানে বসাবেন
+  const firebaseConfig = {
+    apiKey: "AIzaSyDQZ7EMuAJbNtokek1F_FVEMcN1cRNPUek",
+    authDomain: "school-server-user-id.firebaseapp.com",
+    projectId: "school-server-user-id",
+    storageBucket: "school-server-user-id.firebasestorage.app",
+    messagingSenderId: "289382146306",
+    appId: "1:289382146306:web:b3047dad39dfb8926e221b"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // আগে থেকে লগইন করা থাকলে সরাসরি ড্যাশবোর্ডে নিয়ে যাবে
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      window.location.href = "dashboard.html";
+    }
+  });
+
+  const loginForm = document.getElementById('login-form');
+  const errorMsg = document.getElementById('error-msg');
+  const loginBtn = document.getElementById('login-btn');
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    loginBtn.innerText = "Logging in...";
+    errorMsg.style.display = "none";
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        window.location.href = "dashboard.html";
+      })
+      .catch((error) => {
+        loginBtn.innerText = "Login to Dashboard";
+        errorMsg.innerText = "ভুল ইমেইল বা পাসওয়ার্ড! আবার চেষ্টা করুন।";
+        errorMsg.style.display = "block";
+      });
+  });
+</script>
+
+</body>
+</html>
