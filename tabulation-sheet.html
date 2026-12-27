@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabulation Sheet</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #e9ecef; color: #222; padding-bottom: 30px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 100%; margin: 12px auto; padding: 0 12px; }
+    .card { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 700px) { .filter-grid { grid-template-columns: repeat(6, 1fr); } }
+    .f-group label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 3px; }
+    .f-group input, .f-group select { width: 100%; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12.5px; }
+
+    .check-panel { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; font-size: 12.5px; }
+    .check-panel label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+    .btn-bar { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border: none; border-radius: 4px; color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-cyan { background: #00acc1; }
+    .btn-grey { background: #546e7a; }
+    .btn-red { background: #e53935; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; }
+    th, td { border: 1px solid #666; padding: 4px 5px; white-space: nowrap; }
+    th { background: #f1f3f5; font-weight: 700; }
+    .fail-mark { color: #d32f2f; font-weight: bold; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; padding: 0; }
+      table { font-size: 9.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Tabulation Sheet</span>
+  <a href="progress-report.html">Progress Report</a>
+</div>
+
+<div class="container">
+  <div class="card no-print">
+    <h3 style="font-size:15px; margin-bottom:10px;">Create Tabulation Sheet</h3>
+    <div class="filter-grid">
+      <div class="f-group"><label>Session</label><input type="text" id="t-session" value="NNGS - 2026"></div>
+      <div class="f-group"><label>Exam Type</label>
+        <select id="t-exam">
+          <option value="Half Yearly Exam">Half Yearly Exam</option>
+          <option value="Annual Exam" selected>Annual Exam</option>
+          <option value="Pre-Test Exam">Pre-Test Exam</option>
+          <option value="Test Exam">Test Exam</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Class</label>
+        <select id="t-class">
+          <option value="Six">Six</option><option value="Seven">Seven</option>
+          <option value="Eight" selected>Eight</option>
+          <option value="Nine">Nine</option><option value="Ten">Ten</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Section</label>
+        <select id="t-section">
+          <option value="">All Sections</option>
+          <option value="A">A</option><option value="B">B</option>
+          <option value="D">D</option><option value="Common">Common</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Group (For 9-10)</label>
+        <select id="t-group">
+          <option value="General">General</option>
+          <option value="Science">Science</option>
+          <option value="Humanities">Humanities</option>
+          <option value="Business Studies">Business Studies</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Font Size (px)</label>
+        <input type="number" id="t-font" value="11" onchange="document.getElementById('tab-table').style.fontSize = this.value + 'px'">
+      </div>
+    </div>
+
+    <div class="check-panel">
+      <strong>Columns:</strong>
+      <label><input type="checkbox" id="chk-parts" checked> CQ / MCQ / PR</label>
+      <label><input type="checkbox" id="chk-tot-no-opt" checked> Total Without Optional</label>
+      <label><input type="checkbox" id="chk-tot" checked> Total Obtained</label>
+      <label><input type="checkbox" id="chk-gpa" checked> GPA</label>
+      <label><input type="checkbox" id="chk-grade" checked> Grade</label>
+      <label><input type="checkbox" id="chk-fail-cnt" checked> Fail Count</label>
+      <label><input type="checkbox" id="chk-pos" checked> Merit Position</label>
+    </div>
+
+    <div class="btn-bar">
+      <button class="btn btn-cyan" onclick="generateTabulation()">Search</button>
+      <button class="btn btn-grey" onclick="exportCSV()">Download CSV</button>
+      <button class="btn btn-red" onclick="window.print()">Download PDF</button>
+    </div>
+  </div>
+
+  <div class="card" id="result-card" style="display:none;">
+    <div style="text-align:center; margin-bottom:10px;">
+      <h2 style="font-size:17px;">Akhaura Nasrin Nabi Pilot Girls High School</h2>
+      <p id="tab-title" style="font-size:13px; font-weight:600;"></p>
+    </div>
+    <div class="table-wrap">
+      <table id="tab-table">
+        <thead id="tab-thead"></thead>
+        <tbody id="tab-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let students = [], marks = [];
+
+  Promise.all([
+    fetch(SCRIPT_URL + "?sheet=Students").then(r => r.json()),
+    fetch(SCRIPT_URL + "?sheet=Exam_Marks").then(r => r.json())
+  ]).then(([s, m]) => { students = s; marks = m; });
+
+  function getGradeInfo(percent) {
+    if (percent >= 80) return { grade: "A+", gp: 5.0 };
+    if (percent >= 70) return { grade: "A", gp: 4.0 };
+    if (percent >= 60) return { grade: "A-", gp: 3.5 };
+    if (percent >= 50) return { grade: "B", gp: 3.0 };
+    if (percent >= 40) return { grade: "C", gp: 2.0 };
+    if (percent >= 33) return { grade: "D", gp: 1.0 };
+    return { grade: "F", gp: 0.0 };
+  }
+
+  function generateTabulation() {
+    const session = document.getElementById('t-session').value.trim();
+    const exam = document.getElementById('t-exam').value;
+    const cls = document.getElementById('t-class').value;
+    const sec = document.getElementById('t-section').value;
+    const grp = document.getElementById('t-group').value;
+    const isSenior = ["Nine", "Ten"].includes(cls);
+
+    document.getElementById('tab-title').innerText = `Tabulation Sheet - ${exam} (${session}) | Class: ${cls} ${sec ? '| Sec: '+sec : ''} ${isSenior ? '| Group: '+grp : ''}`;
+
+    // ক্লাস অনুযায়ী বিষয় তালিকা নির্ধারণ
+    const classStudents = students.filter(s => 
+      s.Class === cls && (!sec || s.Section === sec) && (!isSenior || s.Group === grp)
+    );
+
+    const examMarks = marks.filter(m => m.Session === session && m.ExamType === exam && m.Class === cls);
+    const subjectNames = [...new Set(examMarks.map(m => m.Subject))];
+
+    // প্রতিটি শিক্ষার্থীর রেজাল্ট প্রসেসিং
+    let processed = classStudents.map(stu => {
+      const stuMarks = examMarks.filter(m => String(m.StudentID) === String(stu.StudentID));
+      let totalObtained = 0;
+      let totalWithoutOpt = 0;
+      let failCount = 0;
+      let gpList = [];
+      let optBonus = 0;
+      let subMap = {};
+
+      stuMarks.forEach(m => {
+        const tot = (Number(m.CQ) || 0) + (Number(m.MCQ) || 0) + (Number(m.PR) || 0);
+        subMap[m.Subject] = { cq: m.CQ, mcq: m.MCQ, pr: m.PR, tot, isOpt: m.IsOptional === "Yes" };
+        totalObtained += tot;
+        if (m.IsOptional !== "Yes") totalWithoutOpt += tot;
+      });
+
+      // ৬ষ্ঠ-৮ম শ্রেণির বাংলা ও ইংরেজি যুক্ত হিসাব + ৯ম-১০ম শ্রেণির হিসাব
+      const handled = new Set();
+      subjectNames.forEach(sub => {
+        if (handled.has(sub)) return;
+        const m = subMap[sub] || { tot: 0, isOpt: false };
+
+        if (!isSenior && (sub === "Bangla 1st Paper" || sub === "Bangla 2nd Paper")) {
+          const b1 = (subMap["Bangla 1st Paper"]?.tot || 0);
+          const b2 = (subMap["Bangla 2nd Paper"]?.tot || 0);
+          const g = getGradeInfo(((b1 + b2) / 150) * 100);
+          if (g.gp === 0) failCount++;
+          gpList.push(g.gp);
+          handled.add("Bangla 1st Paper"); handled.add("Bangla 2nd Paper");
+        } else if (!isSenior && (sub === "English 1st Paper" || sub === "English 2nd Paper")) {
+          const e1 = (subMap["English 1st Paper"]?.tot || 0);
+          const e2 = (subMap["English 2nd Paper"]?.tot || 0);
+          const g = getGradeInfo(((e1 + e2) / 150) * 100);
+          if (g.gp === 0) failCount++;
+          gpList.push(g.gp);
+          handled.add("English 1st Paper"); handled.add("English 2nd Paper");
+        } else {
+          const fullMark = (sub === "ICT" || (!isSenior && (sub === "Bangla 2nd Paper" || sub === "English 2nd Paper"))) ? 50 : 100;
+          const g = getGradeInfo((m.tot / fullMark) * 100);
+          if (m.isOpt) {
+            if (g.gp > 2.0) optBonus = g.gp - 2.0; // ৪র্থ বিষয়ের ২.০০-এর অতিরিক্ত পয়েন্ট
+          } else {
+            if (g.gp === 0) failCount++;
+            gpList.push(g.gp);
+          }
+          handled.add(sub);
+        }
+      });
+
+      let gpa = 0.00;
+      if (failCount === 0 && gpList.length > 0) {
+        const sumGP = gpList.reduce((a, b) => a + b, 0) + optBonus;
+        gpa = Math.min(5.00, sumGP / gpList.length);
+      }
+      const finalGrade = failCount > 0 ? "F" : getGradeInfo(gpa * 20).grade;
+
+      return { ...stu, subMap, totalObtained, totalWithoutOpt, failCount, gpa: gpa.toFixed(2), finalGrade };
+    });
+
+    // মেধাক্রম (Merit Position) নির্ধারণ: আগে পাশ করা শিক্ষার্থী (কম ফেইল), তারপর বেশি GPA, তারপর বেশি মোট নম্বর
+    processed.sort((a, b) => {
+      if (a.failCount !== b.failCount) return a.failCount - b.failCount;
+      if (Number(b.gpa) !== Number(a.gpa)) return Number(b.gpa) - Number(a.gpa);
+      return b.totalObtained - a.totalObtained;
+    });
+    processed.forEach((p, idx) => p.meritPos = p.failCount === 0 ? idx + 1 : "-");
+
+    // রোল নম্বর অনুযায়ী টেবিল সাজানো
+    processed.sort((a, b) => Number(a.RollNo) - Number(b.RollNo));
+
+    renderTabulationTable(processed, subjectNames);
+  }
+
+  function renderTabulationTable(rows, subjectNames) {
+    const showParts = document.getElementById('chk-parts').checked;
+    const showNoOpt = document.getElementById('chk-tot-no-opt').checked;
+    const showTot = document.getElementById('chk-tot').checked;
+    const showGpa = document.getElementById('chk-gpa').checked;
+    const showGrade = document.getElementById('chk-grade').checked;
+    const showFail = document.getElementById('chk-fail-cnt').checked;
+    const showPos = document.getElementById('chk-pos').checked;
+
+    let head1 = `<tr><th rowspan="2">Roll</th><th rowspan="2">Name</th>`;
+    let head2 = `<tr>`;
+    subjectNames.forEach(sub => {
+      head1 += `<th colspan="${showParts ? 4 : 1}">${sub}</th>`;
+      if (showParts) head2 += `<th>CQ</th><th>MCQ</th><th>PR</th><th>Tot</th>`;
+      else head2 += `<th>Tot</th>`;
+    });
+    if (showNoOpt) head1 += `<th rowspan="2">Without Opt</th>`;
+    if (showTot) head1 += `<th rowspan="2">Total</th>`;
+    if (showGpa) head1 += `<th rowspan="2">GPA</th>`;
+    if (showGrade) head1 += `<th rowspan="2">Grade</th>`;
+    if (showFail) head1 += `<th rowspan="2">Fail</th>`;
+    if (showPos) head1 += `<th rowspan="2">Position</th>`;
+    head1 += `</tr>`; head2 += `</tr>`;
+
+    document.getElementById('tab-thead').innerHTML = head1 + head2;
+
+    document.getElementById('tab-tbody').innerHTML = rows.map(r => {
+      let tr = `<tr><td>${r.RollNo}</td><td style="text-align:left;">${r.Name}${r.Group && r.Group!=='General' ? ' ('+r.Group[0]+')' : ''}</td>`;
+      subjectNames.forEach(sub => {
+        const m = r.subMap[sub] || { cq: "-", mcq: "-", pr: "-", tot: 0 };
+        if (showParts) tr += `<td>${m.cq}</td><td>${m.mcq}</td><td>${m.pr}</td><td><b>${m.tot}</b></td>`;
+        else tr += `<td><b>${m.tot}</b></td>`;
+      });
+      if (showNoOpt) tr += `<td>${r.totalWithoutOpt}</td>`;
+      if (showTot) tr += `<td><b>${r.totalObtained}</b></td>`;
+      if (showGpa) tr += `<td><b>${r.gpa}</b></td>`;
+      if (showGrade) tr += `<td class="${r.finalGrade==='F'?'fail-mark':''}"><b>${r.finalGrade}</b></td>`;
+      if (showFail) tr += `<td>${r.failCount}</td>`;
+      if (showPos) tr += `<td><b>${r.meritPos}</b></td>`;
+      return tr + `</tr>`;
+    }).join('');
+
+    document.getElementById('result-card').style.display = "block";
+  }
+
+  function exportCSV() {
+    let csv = [];
+    document.querySelectorAll("#tab-table tr").forEach(row => {
+      let cols = Array.from(row.querySelectorAll("th, td")).map(c => `"${c.innerText}"`);
+      csv.push(cols.join(","));
+    });
+    const blob = new Blob([csv.join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Tabulation_Sheet.csv";
+    a.click();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student List</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #e9ecef; color: #333; padding-bottom: 30px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 1100px; margin: 15px auto; padding: 0 12px; }
+    
+    /* Search Box Card */
+    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 12px; }
+    .card-header h3 { font-size: 15px; color: #222; }
+    .toggle-filter { background: none; border: none; color: #555; font-size: 12px; cursor: pointer; }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 650px) { .filter-grid { grid-template-columns: repeat(3, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 3px; }
+    .f-group input, .f-group select { width: 100%; padding: 7px 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; }
+
+    /* Checkboxes */
+    .fields-section { margin-top: 14px; border-top: 1px solid #eee; padding-top: 10px; }
+    .fields-section p { font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
+    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 12.5px; }
+    .checkbox-grid label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+    /* Action Buttons */
+    .action-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 15px; }
+    @media (min-width: 650px) { .action-bar { grid-template-columns: repeat(3, 1fr); } }
+    .btn { padding: 9px 12px; border: none; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-search { background: #1976d2; }
+    .btn-csv { background: #00acc1; }
+    .btn-pdf { background: #e53935; }
+    .btn-add { background: #00bcd4; display: inline-block; margin-bottom: 10px; font-size: 12.5px; padding: 7px 12px; }
+
+    /* Table */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th { background: #212529; color: #fff; text-align: left; padding: 10px; white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid #dee2e6; white-space: nowrap; }
+    tr:nth-child(even) { background: #f8f9fa; }
+
+    @media print {
+      .topbar, .no-print, .btn-add { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Student List</span>
+  <a href="add-student.html">+ Add</a>
+</div>
+
+<div class="container">
+  <!-- Search Form Card -->
+  <div class="card no-print">
+    <div class="card-header">
+      <h3>Student Search Form</h3>
+      <button class="toggle-filter" onclick="toggleFilters()" id="filter-toggle-btn">▲ Hide Filters</button>
+    </div>
+
+    <div id="filter-body">
+      <div class="filter-grid">
+        <div class="f-group"><label>Session *</label><input type="text" id="f-Session" value="NNGS - 2026"></div>
+        <div class="f-group"><label>Classes</label>
+          <select id="f-Class">
+            <option value="">All Classes</option>
+            <option value="Six">Six</option><option value="Seven">Seven</option>
+            <option value="Eight">Eight</option><option value="Nine">Nine</option><option value="Ten">Ten</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Shift</label>
+          <select id="f-Shift"><option value="">All</option><option value="Day">Day</option><option value="Morning">Morning</option></select>
+        </div>
+        <div class="f-group"><label>Version</label>
+          <select id="f-Version"><option value="">All</option><option value="Bangla">Bangla</option><option value="English">English</option></select>
+        </div>
+        <div class="f-group"><label>Section</label>
+          <select id="f-Section"><option value="">All</option><option value="A">A</option><option value="B">B</option><option value="Common">Common</option></select>
+        </div>
+        <div class="f-group"><label>Group</label>
+          <select id="f-Group"><option value="">All</option><option value="General">General</option><option value="Science">Science</option><option value="Humanities">Humanities</option><option value="Business Studies">Business Studies</option></select>
+        </div>
+        <div class="f-group"><label>Blood Group</label><input type="text" id="f-BloodGroup" placeholder="e.g. O+"></div>
+        <div class="f-group"><label>Gender</label>
+          <select id="f-Gender"><option value="">All</option><option value="Female">Female</option><option value="Male">Male</option></select>
+        </div>
+        <div class="f-group"><label>Religion</label><input type="text" id="f-Religion" placeholder="e.g. Islam"></div>
+        <div class="f-group"><label>Student ID</label><input type="text" id="f-StudentID" placeholder="Search ID"></div>
+        <div class="f-group"><label>Name</label><input type="text" id="f-Name" placeholder="Search Name"></div>
+        <div class="f-group"><label>Phone Number</label><input type="text" id="f-Phone" placeholder="Search Phone"></div>
+      </div>
+
+      <!-- Fields To Show -->
+      <div class="fields-section">
+        <p>Fields To Show</p>
+        <div class="checkbox-grid" id="field-checkboxes">
+          <label><input type="checkbox" value="StudentID" checked> Student ID</label>
+          <label><input type="checkbox" value="RollNo" checked> Roll No.</label>
+          <label><input type="checkbox" value="Name" checked> Name</label>
+          <label><input type="checkbox" value="Phone" checked> Phone</label>
+          <label><input type="checkbox" value="Class" checked> Class</label>
+          <label><input type="checkbox" value="Section" checked> Section</label>
+          <label><input type="checkbox" value="BanglaName"> Bangla Name</label>
+          <label><input type="checkbox" value="Version" checked> Version</label>
+          <label><input type="checkbox" value="Group"> Group</label>
+          <label><input type="checkbox" value="BloodGroup"> Blood Group</label>
+          <label><input type="checkbox" value="FatherName"> Father Name</label>
+          <label><input type="checkbox" value="FatherPhone"> Father's Phone</label>
+          <label><input type="checkbox" value="MotherName"> Mother Name</label>
+          <label><input type="checkbox" value="Gender"> Gender</label>
+          <label><input type="checkbox" value="Religion"> Religion</label>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-search" onclick="applyFilters()">Search</button>
+        <button class="btn btn-csv" onclick="downloadCSV()">CSV Download</button>
+        <button class="btn btn-pdf" onclick="window.print()">PDF Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student List Table Card -->
+  <a href="add-student.html" class="btn btn-add">Add New Student</a>
+  <div class="card">
+    <h3 style="font-size:15px; margin-bottom:10px;">Student List (<span id="total-count">0</span>)</h3>
+    <div class="table-responsive">
+      <table id="student-table">
+        <thead id="table-head"></thead>
+        <tbody id="table-body">
+          <tr><td colspan="8" style="text-align:center; padding:20px;">Loading students from Google Sheet...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let allStudents = [];
+  let filteredStudents = [];
+
+  const fieldLabels = {
+    StudentID: "Student ID", RollNo: "Roll No", Name: "Name", Phone: "Phone",
+    Class: "Class", Section: "Section", BanglaName: "Bangla Name", Version: "Version",
+    Group: "Group", BloodGroup: "Blood Group", FatherName: "Father Name",
+    FatherPhone: "Father's Phone", MotherName: "Mother Name", Gender: "Gender", Religion: "Religion"
+  };
+
+  function toggleFilters() {
+    const body = document.getElementById('filter-body');
+    const btn = document.getElementById('filter-toggle-btn');
+    if (body.style.display === "none") {
+      body.style.display = "block";
+      btn.innerText = "▲ Hide Filters";
+    } else {
+      body.style.display = "none";
+      btn.innerText = "▼ Show Filters";
+    }
+  }
+
+  // ডাটা লোড করা
+  fetch(SCRIPT_URL)
+    .then(res => res.json())
+    .then(data => {
+      allStudents = data;
+      // ড্যাশবোর্ড থেকে সার্চ করে এলে তা অটোমেটিক বসানো
+      const urlParams = new URLSearchParams(window.location.search);
+      const q = urlParams.get('search');
+      if (q) {
+        if (!isNaN(q)) document.getElementById('f-StudentID').value = q;
+        else document.getElementById('f-Name').value = q;
+      }
+      applyFilters();
+    })
+    .catch(() => {
+      document.getElementById('table-body').innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">ডাটা লোড হয়নি। Google Script URL চেক করুন।</td></tr>`;
+    });
+
+  // চেকবক্স বদলালে সাথে সাথে কলাম আপডেট হবে
+  document.querySelectorAll('#field-checkboxes input').forEach(cb => {
+    cb.addEventListener('change', renderTable);
+  });
+
+  function applyFilters() {
+    const filters = ["Session", "Class", "Shift", "Version", "Section", "Group", "BloodGroup", "Gender", "Religion", "StudentID", "Name", "Phone"];
+    
+    filteredStudents = allStudents.filter(stu => {
+      return filters.every(key => {
+        const val = document.getElementById('f-' + key).value.trim().toLowerCase();
+        if (!val) return true;
+        return String(stu[key] || "").toLowerCase().includes(val);
+      });
+    });
+    renderTable();
+  }
+
+  function renderTable() {
+    const selectedFields = Array.from(document.querySelectorAll('#field-checkboxes input:checked')).map(cb => cb.value);
+    document.getElementById('total-count').innerText = filteredStudents.length;
+
+    // Header তৈরি
+    let headHTML = "<tr><th>SL</th>";
+    selectedFields.forEach(f => headHTML += `<th>${fieldLabels[f]}</th>`);
+    headHTML += "</tr>";
+    document.getElementById('table-head').innerHTML = headHTML;
+
+    // Rows তৈরি
+    if (filteredStudents.length === 0) {
+      document.getElementById('table-body').innerHTML = `<tr><td colspan="${selectedFields.length + 1}" style="text-align:center; padding:15px;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>`;
+      return;
+    }
+
+    let bodyHTML = "";
+    filteredStudents.forEach((stu, index) => {
+      bodyHTML += `<tr><td>${index + 1}</td>`;
+      selectedFields.forEach(f => bodyHTML += `<td>${stu[f] || "-"}</td>`);
+      bodyHTML += "</tr>";
+    });
+    document.getElementById('table-body').innerHTML = bodyHTML;
+  }
+
+  function downloadCSV() {
+    const selectedFields = Array.from(document.querySelectorAll('#field-checkboxes input:checked')).map(cb => cb.value);
+    let csv = ["SL," + selectedFields.map(f => fieldLabels[f]).join(",")];
+    
+    filteredStudents.forEach((stu, idx) => {
+      let row = [idx + 1];
+      selectedFields.forEach(f => row.push(`"${String(stu[f] || "").replace(/"/g, '""')}"`));
+      csv.push(row.join(","));
+    });
+
+    const blob = new Blob([csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Student_List.csv";
+    link.click();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress Report</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #e9ecef; color: #111; padding-bottom: 30px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 900px; margin: 15px auto; padding: 0 12px; }
+    
+    /* Filter Card */
+    .filter-card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px; }
+    .filter-card h3 { font-size: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 12px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 650px) { .filter-grid { grid-template-columns: repeat(4, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 3px; }
+    .f-group input, .f-group select { width: 100%; padding: 7px 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn { padding: 9px 18px; border: none; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-search { background: #00acc1; }
+    .btn-pdf { background: #2e7d32; }
+
+    /* Report Sheet Design (Matches Screenshot) */
+    .report-page { background: #fff; width: 100%; max-width: 820px; margin: 0 auto 20px; padding: 25px 30px; border: 1px solid #ccc; box-shadow: 0 2px 8px rgba(0,0,0,0.08); position: relative; }
+    .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+    .school-info { text-align: center; flex: 1; padding-left: 90px; }
+    .school-info h1 { font-size: 20px; color: #0d47a1; font-weight: 700; line-height: 1.25; }
+    .school-info p { font-size: 13px; color: #333; margin-top: 3px; }
+    .logo-circle { width: 62px; height: 62px; border: 2px solid #2e7d32; border-radius: 50%; margin: 8px auto; display: flex; align-items: center; justify-content: center; color: #1565C0; font-size: 26px; background: #f1f8e9; }
+    .report-badge { display: inline-block; border: 1.5px solid #444; padding: 4px 16px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; margin-top: 4px; }
+
+    /* Grading Scale Box */
+    .grade-scale { border-collapse: collapse; font-size: 9.5px; width: 135px; }
+    .grade-scale th, .grade-scale td { border: 1px solid #444; padding: 2px 4px; text-align: center; }
+    .grade-scale th { background: #f5f5f5; }
+
+    /* Student Info Grid */
+    .stu-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 12px; gap: 15px; }
+    .stu-meta table { border-collapse: collapse; }
+    .stu-meta td { padding: 2px 6px 2px 0; }
+    .stu-meta td.lbl { font-weight: 600; color: #333; }
+
+    /* Marks Table */
+    .marks-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+    .marks-table th, .marks-table td { border: 1px solid #444; padding: 5px 6px; text-align: center; }
+    .marks-table th { background: #f8f9fa; font-weight: 700; }
+    .marks-table td.sub-name { text-align: left; padding-left: 8px; font-weight: 500; }
+    .fail-text { color: #d32f2f; font-weight: bold; }
+
+    /* Summary Table */
+    .summary-table { width: 55%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .summary-table td { border: 1px solid #444; padding: 4px 8px; }
+    .summary-table td.val { text-align: center; font-weight: 700; width: 90px; }
+    .status-pass { background: #e8f5e9; color: #2e7d32; }
+    .status-fail { background: #ffebee; color: #c62828; }
+
+    /* Signatures */
+    .sign-row { display: flex; justify-content: space-between; margin-top: 48px; padding: 0 25px; font-size: 12.5px; font-weight: 600; }
+    .sign-box { border-top: 1.5px solid #333; padding-top: 4px; width: 150px; text-align: center; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background: #fff; padding: 0; }
+      .topbar, .no-print { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .report-page { box-shadow: none; border: 1px solid #888; margin: 0; page-break-after: always; break-after: page; }
+      .report-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Progress Report</span>
+  <a href="admit-card.html">Admit Card</a>
+</div>
+
+<div class="container">
+  <!-- Search Form -->
+  <div class="filter-card no-print">
+    <h3>Create Progress Report</h3>
+    <div class="filter-grid">
+      <div class="f-group"><label>Session</label><input type="text" id="p-session" value="NNGS - 2026"></div>
+      <div class="f-group"><label>Exam Type</label>
+        <select id="p-exam">
+          <option value="Half Yearly Exam">Half Yearly Exam</option>
+          <option value="Annual Exam" selected>Annual Exam</option>
+          <option value="Pre-Test Exam">Pre-Test Exam</option>
+          <option value="Test Exam">Test Exam</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Class</label>
+        <select id="p-class">
+          <option value="Six">Six</option><option value="Seven">Seven</option>
+          <option value="Eight" selected>Eight</option>
+          <option value="Nine">Nine</option><option value="Ten">Ten</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Section</label>
+        <select id="p-section">
+          <option value="">All Sections</option>
+          <option value="A">A</option><option value="B">B</option>
+          <option value="D">D</option><option value="Common">Common</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Group (For 9-10)</label>
+        <select id="p-group">
+          <option value="General">General</option>
+          <option value="Science">Science</option>
+          <option value="Humanities">Humanities</option>
+          <option value="Business Studies">Business Studies</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Status</label>
+        <select id="p-status">
+          <option value="All">All</option>
+          <option value="Passed">Passed Only</option>
+          <option value="Failed">Failed Only</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Student ID (Optional)</label>
+        <input type="text" id="p-stuid" placeholder="Single ID">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-search" onclick="buildReports()">Search</button>
+      <button class="btn btn-pdf" onclick="window.print()"><i class="fas fa-file-pdf"></i> Download PDF (1 Report/Page)</button>
+    </div>
+  </div>
+
+  <!-- Output Area -->
+  <div id="reports-container"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let students = [], marks = [];
+
+  Promise.all([
+    fetch(SCRIPT_URL + "?sheet=Students").then(r => r.json()),
+    fetch(SCRIPT_URL + "?sheet=Exam_Marks").then(r => r.json())
+  ]).then(([s, m]) => { students = s; marks = m; });
+
+  function getGradeInfo(percent) {
+    if (percent >= 80) return { grade: "A+", gp: 5.0 };
+    if (percent >= 70) return { grade: "A", gp: 4.0 };
+    if (percent >= 60) return { grade: "A-", gp: 3.5 };
+    if (percent >= 50) return { grade: "B", gp: 3.0 };
+    if (percent >= 40) return { grade: "C", gp: 2.0 };
+    if (percent >= 33) return { grade: "D", gp: 1.0 };
+    return { grade: "F", gp: 0.0 };
+  }
+
+  function buildReports() {
+    const session = document.getElementById('p-session').value.trim();
+    const exam = document.getElementById('p-exam').value;
+    const cls = document.getElementById('p-class').value;
+    const sec = document.getElementById('p-section').value;
+    const grp = document.getElementById('p-group').value;
+    const statusFilter = document.getElementById('p-status').value;
+    const singleId = document.getElementById('p-stuid').value.trim();
+    const isSenior = ["Nine", "Ten"].includes(cls);
+    const yearText = session.replace(/\D/g, '') || "2026";
+
+    // পুরো ক্লাসের শিক্ষার্থী নিয়ে মেধাক্রম ও সর্বোচ্চ নম্বর বের করা
+    const allClassStudents = students.filter(s => 
+      s.Class === cls && (!isSenior || s.Group === grp)
+    );
+    const examMarks = marks.filter(m => m.Session === session && m.ExamType === exam && m.Class === cls);
+    const subjectNames = [...new Set(examMarks.map(m => m.Subject))];
+
+    // প্রতি বিষয়ের সর্বোচ্চ নম্বর (Highest Marks) নির্ণয়
+    const highestMap = {};
+    subjectNames.forEach(sub => {
+      let maxM = 0;
+      examMarks.filter(m => m.Subject === sub).forEach(m => {
+        const tot = (Number(m.CQ)||0) + (Number(m.MCQ)||0) + (Number(m.PR)||0);
+        if (tot > maxM) maxM = tot;
+      });
+      highestMap[sub] = maxM;
+    });
+
+    // প্রতিটি শিক্ষার্থীর ফলাফল প্রসেসিং
+    let processed = allClassStudents.map(stu => {
+      const stuMarks = examMarks.filter(m => String(m.StudentID) === String(stu.StudentID));
+      let subMap = {};
+      let totalFull = 0, totalObtained = 0;
+      let gpList = [], optBonus = 0, failedSubs = [];
+
+      stuMarks.forEach(m => {
+        const tot = (Number(m.CQ)||0) + (Number(m.MCQ)||0) + (Number(m.PR)||0);
+        subMap[m.Subject] = { cq: m.CQ, mcq: m.MCQ, pr: m.PR, tot, isOpt: m.IsOptional === "Yes" };
+      });
+
+      const handled = new Set();
+      subjectNames.forEach(sub => {
+        if (handled.has(sub)) return;
+        const m = subMap[sub] || { tot: 0, isOpt: false };
+
+        if (!isSenior && (sub === "Bangla 1st Paper" || sub === "Bangla 2nd Paper")) {
+          const b1 = subMap["Bangla 1st Paper"]?.tot || 0;
+          const b2 = subMap["Bangla 2nd Paper"]?.tot || 0;
+          const g = getGradeInfo(((b1 + b2) / 150) * 100);
+          totalFull += 150; totalObtained += (b1 + b2);
+          if (g.gp === 0) failedSubs.push("Bangla");
+          gpList.push(g.gp);
+          handled.add("Bangla 1st Paper"); handled.add("Bangla 2nd Paper");
+        } else if (!isSenior && (sub === "English 1st Paper" || sub === "English 2nd Paper")) {
+          const e1 = subMap["English 1st Paper"]?.tot || 0;
+          const e2 = subMap["English 2nd Paper"]?.tot || 0;
+          const g = getGradeInfo(((e1 + e2) / 150) * 100);
+          totalFull += 150; totalObtained += (e1 + e2);
+          if (g.gp === 0) failedSubs.push("English");
+          gpList.push(g.gp);
+          handled.add("English 1st Paper"); handled.add("English 2nd Paper");
+        } else {
+          const full = (sub === "ICT" || (!isSenior && (sub === "Bangla 2nd Paper" || sub === "English 2nd Paper"))) ? 50 : 100;
+          const g = getGradeInfo((m.tot / full) * 100);
+          totalFull += full; totalObtained += m.tot;
+          if (m.isOpt) {
+            if (g.gp > 2.0) optBonus = g.gp - 2.0;
+          } else {
+            if (g.gp === 0) failedSubs.push(sub);
+            gpList.push(g.gp);
+          }
+          handled.add(sub);
+        }
+      });
+
+      let gpaWithOpt = 0.00, gpaWithoutOpt = 0.00;
+      if (failedSubs.length === 0 && gpList.length > 0) {
+        const baseSum = gpList.reduce((a, b) => a + b, 0);
+        gpaWithoutOpt = baseSum / gpList.length;
+        gpaWithOpt = Math.min(5.00, (baseSum + optBonus) / gpList.length);
+      }
+
+      return {
+        ...stu, subMap, totalFull, totalObtained,
+        gpa: gpaWithOpt.toFixed(2),
+        gpaNoOpt: gpaWithoutOpt.toFixed(2),
+        failedSubs,
+        status: failedSubs.length === 0 ? "Passed" : "Failed"
+      };
+    });
+
+    // ক্লাস মেধাক্রম (Class Merit Position)
+    processed.sort((a, b) => {
+      if (a.failedSubs.length !== b.failedSubs.length) return a.failedSubs.length - b.failedSubs.length;
+      if (Number(b.gpa) !== Number(a.gpa)) return Number(b.gpa) - Number(a.gpa);
+      return b.totalObtained - a.totalObtained;
+    });
+    processed.forEach((p, idx) => p.classPos = p.status === "Passed" ? idx + 1 : "-");
+
+    // শাখা মেধাক্রম (Section Merit Position)
+    const sections = [...new Set(processed.map(p => p.Section))];
+    sections.forEach(sName => {
+      let secList = processed.filter(p => p.Section === sName && p.status === "Passed");
+      secList.forEach((p, idx) => p.secPos = idx + 1);
+    });
+
+    // ফিল্টার প্রয়োগ ও রোল অনুযায়ী সাজানো
+    let displayList = processed.filter(p => 
+      (!sec || p.Section === sec) &&
+      (statusFilter === "All" || p.status === statusFilter) &&
+      (!singleId || String(p.StudentID) === singleId)
+    ).sort((a, b) => Number(a.RollNo) - Number(b.RollNo));
+
+    const container = document.getElementById('reports-container');
+    if (displayList.length === 0) {
+      container.innerHTML = `<div class="filter-card" style="text-align:center;">কোনো শিক্ষার্থীর ফলাফল পাওয়া যায়নি।</div>`;
+      return;
+    }
+
+    container.innerHTML = displayList.map(stu => renderSingleReport(stu, subjectNames, highestMap, exam, yearText, isSenior)).join('');
+  }
+
+  function renderSingleReport(stu, subjectNames, highestMap, exam, yearText, isSenior) {
+    let rowsHTML = "";
+    const rendered = new Set();
+
+    subjectNames.forEach(sub => {
+      if (rendered.has(sub)) return;
+      const m = stu.subMap[sub] || { cq: "-", mcq: "-", pr: "-", tot: 0, isOpt: false };
+
+      if (!isSenior && (sub === "Bangla 1st Paper" || sub === "Bangla 2nd Paper")) {
+        const b1 = stu.subMap["Bangla 1st Paper"] || { cq: 0, mcq: 0, pr: "-", tot: 0 };
+        const b2 = stu.subMap["Bangla 2nd Paper"] || { cq: 0, mcq: "-", pr: "-", tot: 0 };
+        const g = getGradeInfo(((b1.tot + b2.tot) / 150) * 100);
+        rowsHTML += `
+          <tr>
+            <td class="sub-name">Bangla 1st Paper</td><td>100</td><td>${highestMap["Bangla 1st Paper"]||0}</td>
+            <td>${b1.cq}</td><td>${b1.mcq}</td><td>-</td><td>${b1.tot}</td>
+            <td rowspan="2" class="${g.grade==='F'?'fail-text':''}"><b>${g.grade}</b></td>
+            <td rowspan="2"><b>${g.gp.toFixed(1)}</b></td>
+          </tr>
+          <tr>
+            <td class="sub-name">Bangla 2nd Paper</td><td>50</td><td>${highestMap["Bangla 2nd Paper"]||0}</td>
+            <td>${b2.cq}</td><td>-</td><td>-</td><td>${b2.tot}</td>
+          </tr>`;
+        rendered.add("Bangla 1st Paper"); rendered.add("Bangla 2nd Paper");
+      } else if (!isSenior && (sub === "English 1st Paper" || sub === "English 2nd Paper")) {
+        const e1 = stu.subMap["English 1st Paper"] || { cq: 0, mcq: "-", pr: "-", tot: 0 };
+        const e2 = stu.subMap["English 2nd Paper"] || { cq: 0, mcq: "-", pr: "-", tot: 0 };
+        const g = getGradeInfo(((e1.tot + e2.tot) / 150) * 100);
+        rowsHTML += `
+          <tr>
+            <td class="sub-name">English 1st Paper</td><td>100</td><td>${highestMap["English 1st Paper"]||0}</td>
+            <td>${e1.cq}</td><td>-</td><td>-</td><td>${e1.tot}</td>
+            <td rowspan="2" class="${g.grade==='F'?'fail-text':''}"><b>${g.grade}</b></td>
+            <td rowspan="2"><b>${g.gp.toFixed(1)}</b></td>
+          </tr>
+          <tr>
+            <td class="sub-name">English 2nd Paper</td><td>50</td><td>${highestMap["English 2nd Paper"]||0}</td>
+            <td>${e2.cq}</td><td>-</td><td>-</td><td>${e2.tot}</td>
+          </tr>`;
+        rendered.add("English 1st Paper"); rendered.add("English 2nd Paper");
+      } else {
+        const full = (sub === "ICT" || (!isSenior && (sub === "Bangla 2nd Paper" || sub === "English 2nd Paper"))) ? 50 : 100;
+        const g = getGradeInfo((m.tot / full) * 100);
+        rowsHTML += `
+          <tr>
+            <td class="sub-name">${sub} ${m.isOpt ? '(4th)' : ''}</td>
+            <td>${full}</td><td>${highestMap[sub]||0}</td>
+            <td>${m.cq || '-'}</td><td>${m.mcq || '-'}</td><td>${m.pr || '-'}</td>
+            <td>${m.tot}</td>
+            <td class="${g.grade==='F'?'fail-text':''}"><b>${g.grade}</b></td>
+            <td><b>${g.gp.toFixed(1)}</b></td>
+          </tr>`;
+        rendered.add(sub);
+      }
+    });
+
+    return `
+      <div class="report-page">
+        <div class="report-header">
+          <div class="school-info">
+            <h1>Akhaura Nasrin Nabi Pilot Girls High School</h1>
+            <p>Akhaura, Brahmanbaria</p>
+            <div class="logo-circle"><i class="fas fa-school"></i></div>
+            <div class="report-badge">PROGRESS REPORT</div>
+          </div>
+          <table class="grade-scale">
+            <tr><th>Range</th><th>Grade</th><th>GPA</th></tr>
+            <tr><td>80-100</td><td>A+</td><td>5.0</td></tr>
+            <tr><td>70-79</td><td>A</td><td>4.0</td></tr>
+            <tr><td>60-69</td><td>A-</td><td>3.5</td></tr>
+            <tr><td>50-59</td><td>B</td><td>3.0</td></tr>
+            <tr><td>40-49</td><td>C</td><td>2.0</td></tr>
+            <tr><td>33-39</td><td>D</td><td>1.0</td></tr>
+            <tr><td>0-32</td><td>F</td><td>0.0</td></tr>
+          </table>
+        </div>
+
+        <div class="stu-meta">
+          <table>
+            <tr><td class="lbl">Name of Student</td><td>: <b>${stu.Name}</b></td></tr>
+            <tr><td class="lbl">Father's Name</td><td>: ${stu.FatherName || '-'}</td></tr>
+            <tr><td class="lbl">Mother's Name</td><td>: ${stu.MotherName || '-'}</td></tr>
+            <tr><td class="lbl">Student ID</td><td>: ${stu.StudentID}</td></tr>
+            <tr><td class="lbl">Roll</td><td>: ${stu.RollNo}</td></tr>
+          </table>
+          <table>
+            <tr><td class="lbl">Class</td><td>: ${stu.Class}</td></tr>
+            <tr><td class="lbl">Section</td><td>: ${stu.Section}</td></tr>
+            ${isSenior ? `<tr><td class="lbl">Group</td><td>: ${stu.Group}</td></tr>` : ''}
+            <tr><td class="lbl">Exam</td><td>: ${exam}</td></tr>
+            <tr><td class="lbl">Year</td><td>: ${yearText}</td></tr>
+          </table>
+        </div>
+
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Name of Subjects</th>
+              <th rowspan="2">Full Marks</th>
+              <th rowspan="2">Highest Marks</th>
+              <th colspan="3">Obtained Marks</th>
+              <th rowspan="2">Total Obtained Marks</th>
+              <th rowspan="2">Letter Grade</th>
+              <th rowspan="2">Grade Point</th>
+            </tr>
+            <tr><th>CQ</th><th>MCQ</th><th>PR</th></tr>
+          </thead>
+          <tbody>
+            ${rowsHTML}
+            <tr style="background:#f8f9fa; font-weight:bold;">
+              <td style="text-align:right;">Total Exam Marks :</td>
+              <td>${stu.totalFull}</td>
+              <td colspan="4" style="text-align:right;">Total Obtained Marks :</td>
+              <td>${stu.totalObtained}</td>
+              <td style="text-align:right;">GPA :</td>
+              <td>${stu.gpa}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="summary-table">
+          <tr>
+            <td>Result Status</td>
+            <td class="val ${stu.status==='Passed'?'status-pass':'status-fail'}">${stu.status}</td>
+          </tr>
+          <tr><td>Merit Position in Section</td><td class="val">${stu.secPos || '-'}</td></tr>
+          <tr><td>Merit Position in Class</td><td class="val">${stu.classPos}</td></tr>
+          ${isSenior ? `<tr><td>GPA [Without 4th Subject]</td><td class="val">${stu.gpaNoOpt}</td></tr>` : ''}
+          <tr><td>Failed Subject [s]</td><td class="val" style="font-size:11px;">${stu.failedSubs.length > 0 ? stu.failedSubs.join(', ') : '-'}</td></tr>
+        </table>
+
+        <div class="sign-row">
+          <div class="sign-box">Class Teacher</div>
+          <div class="sign-box">Head Teacher</div>
+        </div>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>
