@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignments & Study Materials</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #f2f4f7; color: #333; padding-bottom: 35px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 850px; margin: 15px auto; padding: 0 12px; }
+    .card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 15px; }
+    .card h3 { font-size: 15.5px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 12px; color: #1565C0; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; color: #444; }
+    .f-group input, .f-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13.5px; }
+
+    .btn-submit { background: #5e35b1; color: #fff; border: none; padding: 11px; width: 100%; border-radius: 6px; font-size: 14.5px; font-weight: bold; cursor: pointer; margin-top: 14px; }
+
+    /* Material Item Card */
+    .mat-item { border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mat-info h4 { font-size: 15px; color: #1a237e; margin-bottom: 4px; }
+    .mat-info p { font-size: 12.5px; color: #666; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 5px; }
+    .tag-Assignment { background: #e91e63; }
+    .tag-Study { background: #00897b; }
+    .btn-open { background: #1565C0; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Assignments & Materials</span>
+  <span></span>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3>Add Assignment / Study Material</h3>
+    <form id="mat-form">
+      <div class="form-grid">
+        <div class="f-group"><label>Category</label>
+          <select id="m-type">
+            <option value="Study Material">Study Material / Note</option>
+            <option value="Assignment">Assignment / Homework</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Class</label>
+          <select id="m-class">
+            <option value="All Classes">All Classes</option>
+            <option value="Six">Six</option><option value="Seven">Seven</option>
+            <option value="Eight">Eight</option><option value="Nine">Nine</option><option value="Ten">Ten</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Subject *</label><input type="text" id="m-subject" placeholder="e.g. Mathematics" required></div>
+        <div class="f-group"><label>Title / Topic *</label><input type="text" id="m-title" placeholder="e.g. Chapter 3 Suggestion PDF" required></div>
+        <div class="f-group"><label>Google Drive File Link *</label><input type="url" id="m-link" placeholder="https://google.com..." required></div>
+        <div class="f-group"><label>Submission Deadline (Optional)</label><input type="date" id="m-deadline"></div>
+      </div>
+      <button type="submit" class="btn-submit" id="save-mat-btn">Publish Material</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="border:none; margin:0; padding:0;">Published List</h3>
+      <select id="filter-class" onchange="renderMaterials()" style="padding:5px; border-radius:4px; border:1px solid #ccc;">
+        <option value="">All Classes</option>
+        <option value="Six">Six</option><option value="Seven">Seven</option>
+        <option value="Eight">Eight</option><option value="Nine">Nine</option><option value="Ten">Ten</option>
+      </select>
+    </div>
+    <div id="mat-list"><p style="text-align:center; color:#777;">Loading...</p></div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let materials = [];
+
+  function loadMaterials() {
+    fetch(SCRIPT_URL + "?sheet=Materials")
+      .then(r => r.json())
+      .then(data => {
+        materials = data.reverse();
+        renderMaterials();
+      });
+  }
+  loadMaterials();
+
+  function renderMaterials() {
+    const cls = document.getElementById('filter-class').value;
+    const filtered = materials.filter(m => !cls || m.Class === cls || m.Class === "All Classes");
+    const listDiv = document.getElementById('mat-list');
+
+    if (filtered.length === 0) {
+      listDiv.innerHTML = `<p style="text-align:center; color:#777; padding:15px;">কোনো ফাইল পাওয়া যায়নি।</p>`;
+      return;
+    }
+
+    listDiv.innerHTML = filtered.map(m => `
+      <div class="mat-item">
+        <div class="mat-info">
+          <span class="tag ${m.Type === 'Assignment' ? 'tag-Assignment' : 'tag-Study'}">${m.Type}</span>
+          <h4>${m.Title} (${m.Subject})</h4>
+          <p>Class: <b>${m.Class}</b> • Date: ${String(m.Date).substring(0, 10)} ${m.Deadline ? '• Deadline: ' + String(m.Deadline).substring(0, 10) : ''}</p>
+        </div>
+        <a href="${m.DriveLink}" target="_blank" class="btn-open"><i class="fas fa-external-link-alt"></i> Open</a>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('mat-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('save-mat-btn');
+    btn.disabled = true;
+    btn.innerText = "Publishing...";
+
+    const payload = {
+      type: "materials",
+      Date: new Date().toISOString().split('T')[0],
+      Type: document.getElementById('m-type').value,
+      Class: document.getElementById('m-class').value,
+      Subject: document.getElementById('m-subject').value,
+      Title: document.getElementById('m-title').value,
+      DriveLink: document.getElementById('m-link').value,
+      Deadline: document.getElementById('m-deadline').value || ""
+    };
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(() => {
+      alert("সফলভাবে পাবলিশ হয়েছে!");
+      this.reset();
+      btn.disabled = false;
+      btn.innerText = "Publish Material";
+      loadMaterials();
+    });
+  });
+</script>
+</body>
+</html>

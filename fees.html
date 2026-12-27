@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fees & Accounts</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #f2f4f7; color: #333; padding-bottom: 35px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 900px; margin: 15px auto; padding: 0 12px; }
+
+    /* Tabs */
+    .tab-bar { display: flex; gap: 8px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 11px; border: none; border-radius: 8px; background: #fff; font-weight: 700; font-size: 13.5px; color: #555; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .tab-btn.active { background: #1565C0; color: #fff; }
+
+    .card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 15px; }
+    .card h3 { font-size: 15.5px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 12px; color: #1565C0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 650px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; color: #444; }
+    .f-group input, .f-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13.5px; }
+
+    .btn { padding: 10px 16px; border: none; border-radius: 5px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    .btn-save { background: #2e7d32; width: 100%; }
+    .btn-search { background: #00acc1; }
+    .btn-print { background: #455a64; }
+
+    /* Receipt Box */
+    .receipt-box { border: 2px dashed #333; padding: 18px; border-radius: 8px; background: #fff; margin-top: 15px; display: none; }
+    .receipt-head { text-align: center; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 10px; }
+    .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th { background: #212529; color: #fff; text-align: left; padding: 9px; }
+    td { padding: 8px 9px; border-bottom: 1px solid #eee; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-weight: bold; color: #fff; }
+    .bg-Paid { background: #2e7d32; }
+    .bg-Unpaid { background: #d32f2f; }
+
+    @media print {
+      .topbar, .tab-bar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Fees & Accounts</span>
+  <span></span>
+</div>
+
+<div class="container">
+  <div class="tab-bar no-print">
+    <button class="tab-btn active" id="btn-tab1" onclick="switchTab(1)">Collect Fees</button>
+    <button class="tab-btn" id="btn-tab2" onclick="switchTab(2)">Paid / Unpaid List</button>
+  </div>
+
+  <!-- TAB 1: COLLECT FEES -->
+  <div id="tab1">
+    <div class="card no-print">
+      <h3>Collect Student Fee</h3>
+      <form id="fee-form">
+        <div class="form-grid">
+          <div class="f-group"><label>Date</label><input type="date" id="c-date" required></div>
+          <div class="f-group"><label>Session</label><input type="text" id="c-session" value="NNGS - 2026" required></div>
+          <div class="f-group"><label>Month</label>
+            <select id="c-month">
+              <option value="January">January</option><option value="February">February</option>
+              <option value="March">March</option><option value="April">April</option>
+              <option value="May">May</option><option value="June">June</option>
+              <option value="July">July</option><option value="August">August</option>
+              <option value="September">September</option><option value="October">October</option>
+              <option value="November">November</option><option value="December">December</option>
+            </select>
+          </div>
+          <div class="f-group"><label>Fee Type</label>
+            <select id="c-type">
+              <option value="Monthly Tuition Fee">Monthly Tuition Fee</option>
+              <option value="Exam Fee">Exam Fee</option>
+              <option value="Session / Admission Fee">Session / Admission Fee</option>
+              <option value="Other Fee">Other Fee</option>
+            </select>
+          </div>
+          <div class="f-group"><label>Class</label>
+            <select id="c-class" onchange="populateStudentDropdown()">
+              <option value="Six">Six</option><option value="Seven">Seven</option>
+              <option value="Eight">Eight</option><option value="Nine">Nine</option><option value="Ten">Ten</option>
+            </select>
+          </div>
+          <div class="f-group"><label>Section</label>
+            <select id="c-section" onchange="populateStudentDropdown()">
+              <option value="A">A</option><option value="B">B</option>
+              <option value="D">D</option><option value="Common">Common</option>
+            </select>
+          </div>
+          <div class="f-group"><label>Select Student *</label>
+            <select id="c-student" required></select>
+          </div>
+          <div class="f-group"><label>Amount (BDT) *</label>
+            <input type="number" id="c-amount" placeholder="e.g. 500" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-save" id="save-fee-btn">Save & Generate Receipt</button>
+      </form>
+    </div>
+
+    <!-- Printable Receipt -->
+    <div class="receipt-box" id="receipt-box">
+      <div class="receipt-head">
+        <h3>Akhaura Nasrin Nabi Pilot Girls High School</h3>
+        <p style="font-size:12px;">Akhaura, Brahmanbaria • <b>MONEY RECEIPT</b></p>
+      </div>
+      <div class="receipt-grid" id="receipt-details"></div>
+      <button class="btn btn-print no-print" onclick="window.print()" style="width:100%; margin-top:12px;"><i class="fas fa-print"></i> Print Receipt</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: PAID / UNPAID LIST -->
+  <div id="tab2" style="display:none;">
+    <div class="card no-print">
+      <h3>Check Paid / Unpaid Status</h3>
+      <div class="form-grid">
+        <div class="f-group"><label>Month</label>
+          <select id="r-month">
+            <option value="January">January</option><option value="February">February</option>
+            <option value="March">March</option><option value="April">April</option>
+            <option value="May">May</option><option value="June">June</option>
+            <option value="July">July</option><option value="August">August</option>
+            <option value="September">September</option><option value="October">October</option>
+            <option value="November">November</option><option value="December">December</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Fee Type</label>
+          <select id="r-type">
+            <option value="Monthly Tuition Fee">Monthly Tuition Fee</option>
+            <option value="Exam Fee">Exam Fee</option>
+            <option value="Session / Admission Fee">Session / Admission Fee</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Class</label>
+          <select id="r-class">
+            <option value="Six">Six</option><option value="Seven">Seven</option>
+            <option value="Eight">Eight</option><option value="Nine">Nine</option><option value="Ten">Ten</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Section</label>
+          <select id="r-section">
+            <option value="A">A</option><option value="B">B</option>
+            <option value="D">D</option><option value="Common">Common</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Status Filter</label>
+          <select id="r-status">
+            <option value="All">All Students</option>
+            <option value="Paid">Paid Only</option>
+            <option value="Unpaid">Unpaid Only</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-search" onclick="checkFeeStatus()">Search Status</button>
+        <button class="btn btn-print" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <div class="card" id="status-card" style="display:none;">
+      <h3 id="status-heading">Fee Status Report</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Roll</th><th>ID</th><th>Name</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="status-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let allStudents = [], allFees = [];
+
+  document.getElementById('c-date').valueAsDate = new Date();
+
+  Promise.all([
+    fetch(SCRIPT_URL + "?sheet=Students").then(r => r.json()),
+    fetch(SCRIPT_URL + "?sheet=Fees").then(r => r.json())
+  ]).then(([s, f]) => {
+    allStudents = s;
+    allFees = f;
+    populateStudentDropdown();
+  });
+
+  function switchTab(num) {
+    document.getElementById('tab1').style.display = num === 1 ? 'block' : 'none';
+    document.getElementById('tab2').style.display = num === 2 ? 'block' : 'none';
+    document.getElementById('btn-tab1').classList.toggle('active', num === 1);
+    document.getElementById('btn-tab2').classList.toggle('active', num === 2);
+  }
+
+  function populateStudentDropdown() {
+    const cls = document.getElementById('c-class').value;
+    const sec = document.getElementById('c-section').value;
+    const list = allStudents.filter(s => s.Class === cls && s.Section === sec)
+      .sort((a, b) => Number(a.RollNo) - Number(b.RollNo));
+    
+    const sel = document.getElementById('c-student');
+    sel.innerHTML = list.map(s => `<option value="${s.StudentID}">Roll ${s.RollNo} - ${s.Name} (${s.StudentID})</option>`).join('');
+  }
+
+  document.getElementById('fee-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const stuId = document.getElementById('c-student').value;
+    const stu = allStudents.find(s => String(s.StudentID) === String(stuId));
+    if (!stu) return alert("শিক্ষার্থী নির্বাচন করুন!");
+
+    const btn = document.getElementById('save-fee-btn');
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+
+    const receiptNo = "REC-" + Math.floor(100000 + Math.random() * 900000);
+    const payload = {
+      type: "fees",
+      Date: document.getElementById('c-date').value,
+      ReceiptNo: receiptNo,
+      Session: document.getElementById('c-session').value,
+      Month: document.getElementById('c-month').value,
+      FeeType: document.getElementById('c-type').value,
+      Class: stu.Class,
+      Section: stu.Section,
+      StudentID: stu.StudentID,
+      RollNo: stu.RollNo,
+      Name: stu.Name,
+      Amount: document.getElementById('c-amount').value
+    };
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(() => {
+      allFees.push({ ...payload, Status: "Paid" });
+      btn.disabled = false;
+      btn.innerText = "Save & Generate Receipt";
+
+      document.getElementById('receipt-details').innerHTML = `
+        <div><b>Receipt No:</b> ${payload.ReceiptNo}</div>
+        <div><b>Date:</b> ${payload.Date}</div>
+        <div><b>Student Name:</b> ${payload.Name}</div>
+        <div><b>Student ID:</b> ${payload.StudentID}</div>
+        <div><b>Class & Roll:</b> ${payload.Class} (${payload.Section}) - ${payload.RollNo}</div>
+        <div><b>Month:</b> ${payload.Month}</div>
+        <div><b>Fee Type:</b> ${payload.FeeType}</div>
+        <div><b>Paid Amount:</b> ${payload.Amount} BDT</div>
+      `;
+      document.getElementById('receipt-box').style.display = "block";
+    });
+  });
+
+  function checkFeeStatus() {
+    const month = document.getElementById('r-month').value;
+    const type = document.getElementById('r-type').value;
+    const cls = document.getElementById('r-class').value;
+    const sec = document.getElementById('r-section').value;
+    const filter = document.getElementById('r-status').value;
+
+    const classStudents = allStudents.filter(s => s.Class === cls && s.Section === sec)
+      .sort((a, b) => Number(a.RollNo) - Number(b.RollNo));
+
+    const rows = classStudents.map(stu => {
+      const paidRec = allFees.find(f => 
+        String(f.StudentID) === String(stu.StudentID) && f.Month === month && f.FeeType === type
+      );
+      return {
+        ...stu,
+        amount: paidRec ? paidRec.Amount + " Tk" : "-",
+        status: paidRec ? "Paid" : "Unpaid"
+      };
+    }).filter(r => filter === "All" || r.status === filter);
+
+    document.getElementById('status-heading').innerText = `${cls} (${sec}) - ${month} (${type})`;
+    document.getElementById('status-tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.RollNo}</td>
+        <td>${r.StudentID}</td>
+        <td>${r.Name}</td>
+        <td>${r.amount}</td>
+        <td><span class="badge bg-${r.status}">${r.status}</span></td>
+      </tr>
+    `).join('');
+    document.getElementById('status-card').style.display = "block";
+  }
+</script>
+</body>
+</html>

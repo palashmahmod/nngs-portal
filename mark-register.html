@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mark Register</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #e9ecef; color: #333; padding-bottom: 40px; }
+    .topbar { background: #1565C0; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 15px; }
+    .container { max-width: 1000px; margin: 15px auto; padding: 0 12px; }
+    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    .card h3 { font-size: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 12px; }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 650px) { .filter-grid { grid-template-columns: repeat(4, 1fr); } }
+    .f-group label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 3px; }
+    .f-group input, .f-group select { width: 100%; padding: 7px 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn { padding: 9px 16px; border: none; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-search { background: #00acc1; }
+    .btn-blank { background: #546e7a; }
+    .btn-save { background: #2e7d32; width: 100%; margin-top: 15px; font-size: 15px; padding: 11px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th { background: #212529; color: #fff; padding: 9px 8px; text-align: left; }
+    td { padding: 7px 8px; border-bottom: 1px solid #dee2e6; }
+    td input[type="number"] { width: 65px; padding: 6px; border: 1px solid #bbb; border-radius: 4px; text-align: center; font-weight: bold; }
+    
+    @media print {
+      .topbar, .no-print, .btn-save { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; padding: 0; }
+      td input[type="number"] { border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  <span>Mark Register</span>
+  <a href="tabulation-sheet.html">Tabulation</a>
+</div>
+
+<div class="container">
+  <div class="card no-print">
+    <h3>Select Mark Register</h3>
+    <div class="filter-grid">
+      <div class="f-group"><label>Session</label><input type="text" id="m-session" value="NNGS - 2026"></div>
+      <div class="f-group"><label>Exam Type</label>
+        <select id="m-exam">
+          <option value="Half Yearly Exam">Half Yearly Exam</option>
+          <option value="Annual Exam" selected>Annual Exam</option>
+          <option value="Pre-Test Exam">Pre-Test Exam</option>
+          <option value="Test Exam">Test Exam</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Class</label>
+        <select id="m-class" onchange="updateSubjectList()">
+          <option value="Six">Six</option>
+          <option value="Seven">Seven</option>
+          <option value="Eight" selected>Eight</option>
+          <option value="Nine">Nine</option>
+          <option value="Ten">Ten</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Version</label>
+        <select id="m-version"><option value="Bangla">Bangla</option><option value="English">English</option></select>
+      </div>
+      <div class="f-group"><label>Shift</label>
+        <select id="m-shift"><option value="Day">Day</option><option value="Morning">Morning</option></select>
+      </div>
+      <div class="f-group"><label>Section</label>
+        <select id="m-section">
+          <option value="A">A</option><option value="B">B</option>
+          <option value="D">D</option><option value="Common">Common</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Group</label>
+        <select id="m-group" onchange="updateSubjectList()">
+          <option value="General">General</option>
+          <option value="Science">Science</option>
+          <option value="Humanities">Humanities</option>
+          <option value="Business Studies">Business Studies</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Subject</label>
+        <select id="m-subject"></select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-search" onclick="loadMarkSheet()">Search</button>
+      <button class="btn btn-blank" onclick="window.print()">Print Blank / Filled Sheet</button>
+    </div>
+  </div>
+
+  <div class="card" id="register-card" style="display:none;">
+    <div style="text-align:center; margin-bottom:12px;">
+      <h2 style="font-size:16px;">Akhaura Nasrin Nabi Pilot Girls High School</h2>
+      <p id="sheet-subtitle" style="font-size:13px; color:#555;"></p>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Roll</th>
+            <th>ID</th>
+            <th>Student Name</th>
+            <th id="th-cq">CQ</th>
+            <th id="th-mcq">MCQ</th>
+            <th id="th-pr">PR</th>
+            <th>Total</th>
+            <th class="no-print">4th Sub?</th>
+          </tr>
+        </thead>
+        <tbody id="mark-tbody"></tbody>
+      </table>
+    </div>
+
+    <button class="btn btn-save" id="save-marks-btn" onclick="saveAllMarks()">Save All Marks</button>
+    <p id="save-status" style="text-align:center; margin-top:10px; font-weight:bold;"></p>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfodc9-zJbWyq5_YKq-wtz4Cjv5wbLvmU6eBUtttWFLngpfGPaSYZJiF2_qjSyJgAZ/exec";
+  let allStudents = [];
+  let existingMarks = [];
+
+  // শ্রেণি ও গ্রুপ অনুযায়ী বিষয়ের পূর্ণমান কাঠামো
+  const subjectConfig = {
+    junior: [
+      { name: "Bangla 1st Paper", cq: 70, mcq: 30, pr: 0 },
+      { name: "Bangla 2nd Paper", cq: 50, mcq: 0, pr: 0 },
+      { name: "English 1st Paper", cq: 100, mcq: 0, pr: 0 },
+      { name: "English 2nd Paper", cq: 50, mcq: 0, pr: 0 },
+      { name: "Mathematics", cq: 70, mcq: 30, pr: 0 },
+      { name: "Science", cq: 70, mcq: 30, pr: 0 },
+      { name: "BGS", cq: 70, mcq: 30, pr: 0 },
+      { name: "ICT", cq: 0, mcq: 25, pr: 25 },
+      { name: "Religion", cq: 70, mcq: 30, pr: 0 }
+    ],
+    seniorCommon: [
+      { name: "Bangla 1st Paper", cq: 70, mcq: 30, pr: 0 },
+      { name: "Bangla 2nd Paper", cq: 100, mcq: 0, pr: 0 },
+      { name: "English 1st Paper", cq: 100, mcq: 0, pr: 0 },
+      { name: "English 2nd Paper", cq: 100, mcq: 0, pr: 0 },
+      { name: "Mathematics", cq: 70, mcq: 30, pr: 0 },
+      { name: "ICT", cq: 0, mcq: 25, pr: 25 },
+      { name: "Religion", cq: 70, mcq: 30, pr: 0 }
+    ],
+    Science: [
+      { name: "Physics", cq: 50, mcq: 25, pr: 25 },
+      { name: "Chemistry", cq: 50, mcq: 25, pr: 25 },
+      { name: "Biology", cq: 50, mcq: 25, pr: 25 },
+      { name: "Higher Math", cq: 50, mcq: 25, pr: 25 },
+      { name: "Agriculture", cq: 50, mcq: 25, pr: 25 }
+    ],
+    Humanities: [
+      { name: "History", cq: 70, mcq: 30, pr: 0 },
+      { name: "Geography", cq: 70, mcq: 30, pr: 0 },
+      { name: "Civics", cq: 70, mcq: 30, pr: 0 },
+      { name: "Economics", cq: 70, mcq: 30, pr: 0 },
+      { name: "Science", cq: 70, mcq: 30, pr: 0 },
+      { name: "Agriculture", cq: 50, mcq: 25, pr: 25 }
+    ],
+    "Business Studies": [
+      { name: "Accounting", cq: 70, mcq: 30, pr: 0 },
+      { name: "Finance & Banking", cq: 70, mcq: 30, pr: 0 },
+      { name: "Business Ent.", cq: 70, mcq: 30, pr: 0 },
+      { name: "Science", cq: 70, mcq: 30, pr: 0 },
+      { name: "Agriculture", cq: 50, mcq: 25, pr: 25 }
+    ]
+  };
+
+  function getSubjectsForClass(cls, grp) {
+    if (["Six", "Seven", "Eight"].includes(cls)) return subjectConfig.junior;
+    return [...subjectConfig.seniorCommon, ...(subjectConfig[grp] || [])];
+  }
+
+  function updateSubjectList() {
+    const cls = document.getElementById('m-class').value;
+    const grp = document.getElementById('m-group').value;
+    const subs = getSubjectsForClass(cls, grp);
+    const sel = document.getElementById('m-subject');
+    sel.innerHTML = subs.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+  }
+  updateSubjectList();
+
+  Promise.all([
+    fetch(SCRIPT_URL + "?sheet=Students").then(r => r.json()),
+    fetch(SCRIPT_URL + "?sheet=Exam_Marks").then(r => r.json())
+  ]).then(([stuData, markData]) => {
+    allStudents = stuData;
+    existingMarks = markData;
+  });
+
+  let currentRows = [];
+
+  function loadMarkSheet() {
+    const session = document.getElementById('m-session').value.trim();
+    const exam = document.getElementById('m-exam').value;
+    const cls = document.getElementById('m-class').value;
+    const sec = document.getElementById('m-section').value;
+    const grp = document.getElementById('m-group').value;
+    const subName = document.getElementById('m-subject').value;
+
+    const subInfo = getSubjectsForClass(cls, grp).find(s => s.name === subName) || { cq: 70, mcq: 30, pr: 0 };
+    document.getElementById('th-cq').innerText = `CQ (${subInfo.cq})`;
+    document.getElementById('th-mcq').innerText = `MCQ (${subInfo.mcq})`;
+    document.getElementById('th-pr').innerText = `PR (${subInfo.pr})`;
+
+    document.getElementById('sheet-subtitle').innerText = `${exam} (${session}) | Class: ${cls} | Section: ${sec} | Group: ${grp} | Subject: ${subName}`;
+
+    const filteredStudents = allStudents.filter(s => 
+      s.Class === cls && s.Section === sec && (["Six","Seven","Eight"].includes(cls) || s.Group === grp)
+    ).sort((a, b) => Number(a.RollNo) - Number(b.RollNo));
+
+    currentRows = filteredStudents.map(stu => {
+      const found = existingMarks.find(m => 
+        m.Session === session && m.ExamType === exam && m.Class === cls && 
+        m.Subject === subName && String(m.StudentID) === String(stu.StudentID)
+      );
+      return {
+        ...stu,
+        CQ: found ? found.CQ : "",
+        MCQ: found ? found.MCQ : "",
+        PR: found ? found.PR : "",
+        IsOptional: found && found.IsOptional === "Yes"
+      };
+    });
+
+    const card = document.getElementById('register-card');
+    const tbody = document.getElementById('mark-tbody');
+    card.style.display = "block";
+    document.getElementById('save-status').innerText = "";
+
+    if (currentRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:15px;">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = currentRows.map((r, i) => {
+      const total = (Number(r.CQ) || 0) + (Number(r.MCQ) || 0) + (Number(r.PR) || 0);
+      return `
+        <tr>
+          <td>${r.RollNo}</td>
+          <td>${r.StudentID}</td>
+          <td>${r.Name}</td>
+          <td><input type="number" max="${subInfo.cq}" value="${r.CQ}" ${subInfo.cq === 0 ? 'disabled' : ''} oninput="updateCalc(${i}, 'CQ', this.value)"></td>
+          <td><input type="number" max="${subInfo.mcq}" value="${r.MCQ}" ${subInfo.mcq === 0 ? 'disabled' : ''} oninput="updateCalc(${i}, 'MCQ', this.value)"></td>
+          <td><input type="number" max="${subInfo.pr}" value="${r.PR}" ${subInfo.pr === 0 ? 'disabled' : ''} oninput="updateCalc(${i}, 'PR', this.value)"></td>
+          <td id="tot-${i}" style="font-weight:bold;">${total}</td>
+          <td class="no-print"><input type="checkbox" ${r.IsOptional ? 'checked' : ''} onchange="currentRows[${i}].IsOptional = this.checked"></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function updateCalc(idx, field, val) {
+    currentRows[idx][field] = val;
+    const r = currentRows[idx];
+    document.getElementById(`tot-${idx}`).innerText = (Number(r.CQ) || 0) + (Number(r.MCQ) || 0) + (Number(r.PR) || 0);
+  }
+
+  function saveAllMarks() {
+    const btn = document.getElementById('save-marks-btn');
+    const status = document.getElementById('save-status');
+    btn.disabled = true;
+    btn.innerText = "Saving Marks...";
+
+    const session = document.getElementById('m-session').value.trim();
+    const exam = document.getElementById('m-exam').value;
+    const cls = document.getElementById('m-class').value;
+    const sec = document.getElementById('m-section').value;
+    const grp = document.getElementById('m-group').value;
+    const subName = document.getElementById('m-subject').value;
+
+    const records = currentRows.map(r => ({
+      Session: session, ExamType: exam, Class: cls, Section: sec, Group: grp,
+      Subject: subName, StudentID: r.StudentID, RollNo: r.RollNo, Name: r.Name,
+      CQ: r.CQ === "" ? 0 : Number(r.CQ),
+      MCQ: r.MCQ === "" ? 0 : Number(r.MCQ),
+      PR: r.PR === "" ? 0 : Number(r.PR),
+      IsOptional: r.IsOptional ? "Yes" : "No"
+    }));
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ type: "marks", records })
+    })
+    .then(res => res.json())
+    .then(() => {
+      status.style.color = "green";
+      status.innerText = "সকল নম্বর সফলভাবে সেভ হয়েছে!";
+      btn.disabled = false;
+      btn.innerText = "Save All Marks";
+    })
+    .catch(() => {
+      status.style.color = "red";
+      status.innerText = "সেভ করতে সমস্যা হয়েছে!";
+      btn.disabled = false;
+      btn.innerText = "Save All Marks";
+    });
+  }
+</script>
+</body>
+</html>
